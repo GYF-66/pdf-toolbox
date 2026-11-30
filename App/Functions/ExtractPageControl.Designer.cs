@@ -48,7 +48,7 @@
 			this.label4 = new System.Windows.Forms.Label();
 			this.tabPage2 = new System.Windows.Forms.TabPage();
 			this.textBox1 = new System.Windows.Forms.TextBox();
-			this._ExtractButton = new EnhancedGlassButton.GlassButton();
+			this._ExtractButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this._EnableFullCompression = new System.Windows.Forms.CheckBox();
 			this.tabControl1.SuspendLayout();
 			this.tabPage1.SuspendLayout();
@@ -390,7 +390,7 @@
 		private System.Windows.Forms.Label label4;
 		private System.Windows.Forms.GroupBox groupBox2;
 		private System.Windows.Forms.CheckBox _NumberFileNamesBox;
-		private EnhancedGlassButton.GlassButton _ExtractButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ExtractButton;
 		private System.Windows.Forms.CheckBox _EnableFullCompression;
 	}
 }

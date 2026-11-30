@@ -75,7 +75,7 @@
 			this._AddDocumentWorker = new System.ComponentModel.BackgroundWorker();
 			this._BookmarkControl = new PDFPatcher.BookmarkControl();
 			this._TargetPdfFile = new PDFPatcher.TargetFileControl();
-			this._ImportButton = new EnhancedGlassButton.GlassButton();
+			this._ImportButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this._IndividualMergerModeBox = new System.Windows.Forms.CheckBox();
 			this._ConfigButton = new System.Windows.Forms.Button();
 			_File = new System.Windows.Forms.ToolStripDropDownButton();
@@ -605,7 +605,7 @@
 
 		private BrightIdeasSoftware.TreeListView _ItemList;
 		private BrightIdeasSoftware.OLVColumn _NameColumn;
-		private EnhancedGlassButton.GlassButton _ImportButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ImportButton;
 		private System.Windows.Forms.OpenFileDialog _OpenImageBox;
 		private BrightIdeasSoftware.OLVColumn _FolderColumn;
 		private TargetFileControl _TargetPdfFile;

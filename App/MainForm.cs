@@ -13,6 +13,8 @@ namespace PDFPatcher
 		static readonly Dictionary<Function, FunctionControl> __FunctionControls = new Dictionary<Function, FunctionControl>();
 
 		ReportControl _LogControl;
+		WorkspaceNavigation _Navigation;
+		Panel _WorkspaceArea;
 		#region 公共功能
 		BackgroundWorker _Worker;
 		readonly FormState _formState = new FormState();
@@ -26,6 +28,7 @@ namespace PDFPatcher
 					return;
 				}
 				_FullScreen = value;
+				if (_Navigation != null) _Navigation.Visible = !value;
 				if (value) {
 					_MainMenu.Visible = _GeneralToolbar.Visible = false;
 					_formState.Maximize(this);
@@ -81,9 +84,10 @@ namespace PDFPatcher
 			foreach (TabPage item in _FunctionContainer.TabPages) {
 				item.Enabled = true;
 			}
-			if (e.Error == null || e.Cancelled == false) {
-				_LogControl.Complete();
-			}
+			_Navigation.Enabled = true;
+			bool cancelled = e.Cancelled || AppContext.Abort || e.Error is OperationCanceledException;
+			_LogControl.Complete(e.Error, cancelled);
+			StatusText = _LogControl.StateText;
 		}
 
 		public void ResetWorker() {
@@ -108,15 +112,18 @@ namespace PDFPatcher
 			}
 			else if (s == "TINC") {
 				_LogControl.IncrementTotalProgress();
+				return;
 			}
 			else if (s == "TGOAL") {
 				_LogControl.SetTotalGoal(e.ProgressPercentage);
+				return;
 			}
 			if (e.ProgressPercentage > 0) {
 				_LogControl.SetProgress(e.ProgressPercentage);
 			}
 			else if (e.ProgressPercentage == 0) {
 				_MainMenu.Enabled = _GeneralToolbar.Enabled = _FunctionContainer.Enabled = false;
+				_Navigation.Enabled = false;
 				foreach (TabPage item in _FunctionContainer.TabPages) {
 					item.Enabled = false;
 				}
@@ -193,6 +200,7 @@ namespace PDFPatcher
 
 		public MainForm() {
 			InitializeComponent();
+			Icon = Icon.ExtractAssociatedIcon(typeof(MainForm).Assembly.Location);
 			this.OnFirstLoad(OnLoad);
 		}
 
@@ -236,13 +244,18 @@ namespace PDFPatcher
 			}
 			_MainMenu.ScaleIcons(16);
 			Text = Constants.AppName + " [" + Application.ProductVersion + "]";
-			MinimumSize = Size;
+			MinimumSize = new Size(1024, 720);
 			AllowDrop = true;
 			DragEnter += (s, args) => args.FeedbackDragFileOver(Constants.FileExtensions.Pdf);
 			DragDrop += (s, args) => OpenFiles(args.DropFileOver(Constants.FileExtensions.Pdf));
 			FormClosed += MainForm_FormClosed;
 
 			AppContext.WindowStatus.Position(this);
+			if (firstLoad) {
+				Size = new Size(Math.Min(1280, Screen.FromControl(this).WorkingArea.Width), Math.Min(860, Screen.FromControl(this).WorkingArea.Height));
+				CenterToScreen();
+				AppContext.Toolbar.ShowGeneralToolbar = false;
+			}
 			SetupCustomizeToolbar();
 			if (_GeneralToolbar.Visible = AppContext.Toolbar.ShowGeneralToolbar) {
 				ScaleToolbar();
@@ -251,17 +264,32 @@ namespace PDFPatcher
 			_OpenPdfDialog.DefaultExt = Constants.FileExtensions.Pdf;
 			_OpenPdfDialog.Filter = Constants.FileExtensions.PdfOrXmlFilter;
 
-			_LogControl = new ReportControl {
-				Location = _FunctionContainer.Location,
-				Size = _FunctionContainer.Size,
-				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right
-			};
-			Controls.Add(_LogControl);
+			WorkspaceTheme.Apply(this);
+			_WorkspaceArea = new Panel { Dock = DockStyle.Fill, BackColor = WorkspaceTheme.Background };
+			_Navigation = new WorkspaceNavigation();
+			_Navigation.FunctionSelected += f => SelectFunctionList(f);
+			_LogControl = new ReportControl { Dock = DockStyle.Bottom, Height = 296 };
+			_WorkspaceArea.Controls.Add(_FunctionContainer);
+			_WorkspaceArea.Controls.Add(_LogControl);
+			var shell = new Panel { Dock = DockStyle.Fill, Name = "WorkspaceShell" };
+			shell.Controls.Add(_WorkspaceArea); shell.Controls.Add(_Navigation);
+			Controls.Add(shell); Controls.SetChildIndex(shell, 0);
 			HideLogControl();
-			_LogControl.VisibleChanged += (s, args) => _FunctionContainer.Visible = !_LogControl.Visible;
+			_LogControl.VisibleChanged += (s, args) => { if (!_LogControl.Visible) AcceptButton = (GetActiveFunctionControl() as FunctionControl)?.DefaultButton; };
+			var tasks = new ToolStripStatusLabel("查看任务详情") { IsLink = true, LinkColor = WorkspaceTheme.Accent };
+			tasks.Click += (s, e) => ShowLogControl();
+			statusStrip1.Items.Add(tasks);
+			_MainStatusLabel.Spring = true; _MainStatusLabel.TextAlign = ContentAlignment.MiddleLeft;
 			_OpenConfigDialog.FileName = _SaveConfigDialog.FileName = Constants.AppName + "配置文件" + Constants.FileExtensions.Json;
 			_OpenConfigDialog.Filter = _SaveConfigDialog.Filter = Constants.FileExtensions.JsonFilter;
-			_FunctionContainer.Font = new Font(SystemFonts.CaptionFont.FontFamily.Name, 9);
+			_FunctionContainer.Font = WorkspaceTheme.Body;
+			_FunctionContainer.DisplayStyle = System.Windows.Forms.TabStyle.Default;
+			_FunctionContainer.SizeMode = TabSizeMode.Fixed;
+			_FunctionContainer.ItemSize = new Size(164, 32);
+			_FunctionContainer.DisplayStyleProvider.BorderColor = WorkspaceTheme.Border;
+			_FunctionContainer.DisplayStyleProvider.BorderColorHot = WorkspaceTheme.Border;
+			_FunctionContainer.DisplayStyleProvider.BorderColorSelected = WorkspaceTheme.Border;
+			_FunctionContainer.DisplayStyleProvider.FocusColor = WorkspaceTheme.Selection;
 			_FunctionContainer.ImageList = new ImageList();
 			_FunctionContainer.DisplayStyleProvider.SelectedTextStyle = FontStyle.Bold;
 			_FunctionContainer.AllowDrop = true;
@@ -283,9 +311,6 @@ namespace PDFPatcher
 			}
 
 			SelectFunctionList(Function.FrontPage);
-			if (firstLoad) {
-				SelectFunctionList(Function.About);
-			}
 
 			_GeneralToolbar.ItemClicked += MenuCommand;
 			if (AppContext.CheckUpdateDate < DateTime.Today) {
@@ -313,18 +338,14 @@ namespace PDFPatcher
 		}
 
 		void CheckUpdate() {
-			var client = new System.Net.WebClient();
+			var client = ReleaseUpdate.CreateClient();
 			client.DownloadDataCompleted += (s, args) => {
 				if (args.Error != null) {
 					goto Exit;
 				}
 				try {
-					var x = new System.Xml.XmlDocument();
-					x.Load(new System.IO.MemoryStream(args.Result));
-					var r = x.DocumentElement;
-					var u = r.GetAttribute("url");
-					if (String.IsNullOrEmpty(u) == false
-						&& new Version(ProductVersion) < new Version(r.GetAttribute("version"))
+					var release = ReleaseUpdate.Parse(args.Result);
+					if (new Version(ProductVersion) < release.Version
 						&& this.ConfirmOKBox("发现新版本，是否前往下载？")) {
 						this.ShowDialog<UpdateForm>();
 					}
@@ -498,19 +519,12 @@ namespace PDFPatcher
 					}
 				}
 				var t = new TabPage(c.FunctionName) {
-					Font = SystemFonts.SmallCaptionFont
+					Font = WorkspaceTheme.Body
 				};
 				var im = _FunctionContainer.ImageList.Images;
-				for (int i = im.Count - 1; i >= 0; i--) {
-					if (im[i] == c.IconImage) {
-						t.ImageIndex = i;
-						break;
-					}
-				}
-				if (t.ImageIndex < 0) {
-					im.Add(c.IconImage);
-					t.ImageIndex = im.Count - 1;
-				}
+				var imageKey = func.ToString();
+				if (!im.ContainsKey(imageKey)) im.Add(imageKey, WorkspaceIcons.Create(Toolkit.Get(imageKey)?.Icon ?? (func == Function.FrontPage ? "HomePage" : "About")));
+				t.ImageKey = imageKey;
 				t.Tag = func;
 				_FunctionContainer.TabPages.Add(t);
 				c.Size = t.ClientSize;
@@ -533,6 +547,7 @@ namespace PDFPatcher
 		}
 
 		void SelectedFunctionChanged(object sender, TabControlEventArgs args) {
+			if (args.TabPage?.Tag is Function function) _Navigation?.Select(function);
 			if (GetActiveFunctionControl() is FunctionControl c) {
 				c.OnSelected();
 				_MainStatusLabel.Text = c is IDocumentEditor b ? b.DocumentPath : Messages.Welcome;

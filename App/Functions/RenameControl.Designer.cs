@@ -62,7 +62,7 @@
 			this._KeepSourceFileBox = new System.Windows.Forms.CheckBox();
 			this._TestRenameButton = new System.Windows.Forms.Button();
 			this._TargetPdfFile = new PDFPatcher.TargetFileControl();
-			this._RenameButton = new EnhancedGlassButton.GlassButton();
+			this._RenameButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
 			_Sort = new System.Windows.Forms.ToolStripDropDownButton();
 			_Delete = new System.Windows.Forms.ToolStripButton();
@@ -461,7 +461,7 @@
 		private System.Windows.Forms.ImageList _FileTypeList;
 		private System.Windows.Forms.ToolStripSplitButton _RefreshInfoButton;
 		private System.Windows.Forms.ContextMenuStrip _RefreshInfoMenu;
-		private EnhancedGlassButton.GlassButton _RenameButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _RenameButton;
 		private BrightIdeasSoftware.OLVColumn _FileTimeColumn;
 		private System.Windows.Forms.ToolStrip _MainToolbar;
 	}

@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 // 控制。更改这些属性值可修改
 // 与程序集关联的信息。
 [assembly: AssemblyTitle(PDFPatcher.Constants.AppName)]
-[assembly: AssemblyDescription(PDFPatcher.Constants.AppName + " - 解除 PDF 文档的烦恼")]
+[assembly: AssemblyDescription(PDFPatcher.Constants.AppName + " - 页面、书签与文档处理工作台")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("wmjordan@163.com")]
-[assembly: AssemblyProduct(PDFPatcher.Constants.AppEngName)]
+[assembly: AssemblyProduct(PDFPatcher.Constants.AppName)]
 [assembly: AssemblyCopyright("著作权所有 © WMJordan 2009～2025")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -22,5 +22,5 @@ using System.Runtime.InteropServices;
 // 如果此项目向 COM 公开，则下列 GUID 用于类型库的 ID
 [assembly: Guid("e8969c5f-a5fe-4dce-a08b-555686483732")]
 
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.4620")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]

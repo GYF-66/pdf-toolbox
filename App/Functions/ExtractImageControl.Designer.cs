@@ -60,7 +60,7 @@
 			this._AutoOutputDirBox = new System.Windows.Forms.CheckBox();
 			this._TargetBox = new PDFPatcher.HistoryComboBox();
 			this._SourceFileControl = new PDFPatcher.SourceFileControl();
-			this._ExtractButton = new EnhancedGlassButton.GlassButton();
+			this._ExtractButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this._ExtractOutOfPageImagesBox = new System.Windows.Forms.CheckBox();
 			((System.ComponentModel.ISupportInitialize)(this._MinWidthBox)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this._MinHeightBox)).BeginInit();
@@ -546,7 +546,7 @@
 		private System.Windows.Forms.RadioButton _MonoTiffBox;
 		private System.Windows.Forms.Label label1;
 		private System.Windows.Forms.RadioButton _MonoPngBox;
-		private EnhancedGlassButton.GlassButton _ExtractButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ExtractButton;
 		private System.Windows.Forms.TabPage tabPage3;
 		private System.Windows.Forms.TextBox textBox1;
 		private System.Windows.Forms.Label label6;

@@ -67,7 +67,7 @@
 			this._BrowseTargetPdfButton = new System.Windows.Forms.Button();
 			this._TargetBox = new PDFPatcher.HistoryComboBox();
 			this._SourceFileControl = new PDFPatcher.SourceFileControl();
-			this._ExtractButton = new EnhancedGlassButton.GlassButton();
+			this._ExtractButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this._RenderToPdfBox = new System.Windows.Forms.CheckBox();
 			this.tabControl1.SuspendLayout();
 			this.tabPage1.SuspendLayout();
@@ -677,7 +677,7 @@
 		private System.Windows.Forms.GroupBox groupBox2;
 		private System.Windows.Forms.GroupBox groupBox1;
 		private System.Windows.Forms.GroupBox groupBox3;
-		private EnhancedGlassButton.GlassButton _ExtractButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ExtractButton;
 		private System.Windows.Forms.Label label1;
 		private System.Windows.Forms.Label label13;
 		private System.Windows.Forms.ComboBox _ResolutionBox;

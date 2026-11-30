@@ -63,7 +63,7 @@
 			this._ActionNameColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
 			this._ItemActionsContainerBox = new System.Windows.Forms.SplitContainer();
 			this._ConfigButton = new System.Windows.Forms.Button();
-			this._ImportButton = new EnhancedGlassButton.GlassButton();
+			this._ImportButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			_Sort = new System.Windows.Forms.ToolStripDropDownButton();
 			_Delete = new System.Windows.Forms.ToolStripButton();
 			toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
@@ -501,7 +501,7 @@
 		private System.Windows.Forms.ToolStripSplitButton _RefreshInfoButton;
 		private System.Windows.Forms.ContextMenuStrip _RefreshInfoMenu;
 		private System.Windows.Forms.Button _ConfigButton;
-		private EnhancedGlassButton.GlassButton _ImportButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ImportButton;
 		private System.Windows.Forms.ToolStripSplitButton _AddFilesButton;
 		private BrightIdeasSoftware.OLVColumn _FileTimeColumn;
 		private System.Windows.Forms.ToolStrip _MainToolbar;

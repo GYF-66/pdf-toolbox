@@ -228,7 +228,7 @@
 			this._AddContextMenuBox.Name = "_AddContextMenuBox";
 			this._AddContextMenuBox.Size = new System.Drawing.Size(264, 16);
 			this._AddContextMenuBox.TabIndex = 14;
-			this._AddContextMenuBox.Text = "PDF 文件右键菜单的“打开方式”添加“PDF补丁丁”";
+			this._AddContextMenuBox.Text = "PDF 文件右键菜单的“打开方式”添加“pdf工具包”";
 			this._AddContextMenuBox.UseVisualStyleBackColor = true;
 			// 
 			// AppOptionForm

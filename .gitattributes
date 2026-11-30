@@ -76,3 +76,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Preserve the supplied source bytes for exact patches and rollback checks.
+* -text
+*.pdf binary

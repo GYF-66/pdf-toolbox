@@ -43,7 +43,7 @@ namespace PDFPatcher.Functions
 		}
 
 		private void CheckNewVersion() {
-			_UpdateChecker = new WebClient();
+			_UpdateChecker = ReleaseUpdate.CreateClient();
 			_InfoBox.AppendLine("正在检查新版本，请稍候……");
 			_UpdateChecker.DownloadDataCompleted += UpdateChecker_DownloadDataCompleted;
 			_UpdateChecker.DownloadDataAsync(new Uri(Constants.AppUpdateFile));
@@ -56,9 +56,11 @@ namespace PDFPatcher.Functions
 				goto Exit;
 			}
 			try {
-				var x = new XmlDocument();
-				x.Load(new System.IO.MemoryStream(args.Result));
-				CheckResult(x);
+				var release = ReleaseUpdate.Parse(args.Result);
+				_InfoBox.AppendLine(new Version(ProductVersion) < release.Version ? "发现新版本：" + release.Version : "当前已是最新发布版本：" + release.Version);
+				_InfoBox.AppendLine("发布地址：" + release.Url);
+				_InfoBox.AppendLine(release.Notes);
+				_DownloadButton.Enabled = true; _DownloadButton.Tag = release.Url;
 			}
 			catch (Exception) {
 				FormHelper.ErrorBox("版本信息文件格式错误，请稍候重试。");

@@ -12,12 +12,12 @@ namespace PDFPatcher
 
 	internal static class Constants
 	{
-		internal const string AppName = "PDF 补丁丁";
+		internal const string AppName = "pdf工具包";
 		internal const string AppEngName = "PDFPatcher";
-		internal const string AppHomePage = "http://pdfpatcher.cnblogs.com";
-		internal const string AppRepository = "https://github.com/wmjordan/pdfpatcher";
-		internal const string AppRepository2 = "https://gitee.com/wmjordan/pdfpatcher";
-		internal const string AppUpdateFile = "http://files.cnblogs.com/pdfpatcher/pdfpatcher.update.xml";
+		internal const string AppHomePage = "https://github.com/GYF-66/pdf-toolbox";
+		internal const string AppRepository = "https://github.com/GYF-66/pdf-toolbox";
+		internal const string AppRepository2 = "https://github.com/wmjordan/PDFPatcher/releases/tag/v1.1";
+		internal const string AppUpdateFile = "https://api.github.com/repos/GYF-66/pdf-toolbox/releases/latest";
 
 		/// <summary>
 		/// 信息文件根元素。
@@ -497,7 +497,7 @@ namespace PDFPatcher
 
 	internal static class Messages
 	{
-		internal const string Welcome = "PDF 补丁丁——解除 PDF 文档的烦恼";
+		internal const string Welcome = "pdf工具包 · 文件在本机处理";
 		internal const string SourceFileNotFound = "源 PDF 文件不存在，请先指定有效的源 PDF 文件。";
 		internal const string InfoDocNotFound = "信息文件不存在，请先指定有效的信息文件。";
 		internal const string TargetFileNotSpecified = "请指定输出 PDF 文件的路径。";

@@ -1,0 +1,39 @@
+# pdf工具包 v1.2.0
+
+基于 WMJordan / PDFPatcher 的独立二次开发，采用 Codex 风格的桌面工作区并简化日常 PDF 处理流程。
+
+**原版地址：https://github.com/wmjordan/PDFPatcher/releases/tag/v1.1**
+
+原作者署名、原始授权协议与第三方说明均保留。本项目非原作者或 OpenAI / Codex 的官方发布。
+
+## 相对原版的优化
+
+| 原版使用方式 | 本版改进 |
+| --- | --- |
+| 菜单和多处工具入口 | 浅灰分组侧栏、工具搜索、收起导航与常用工具工作台 |
+| 处理参数分散 | 九类工作流统一为“选择文件 → 常用设置 → 输出与执行”，高级参数折叠 |
+| 执行日志覆盖功能区域 | 底部任务区，保留处理上下文，直接打开输出或文件夹 |
+| 取消、异常等状态可能误显示完成 | 分别呈现成功、停止、失败与含错误结束，分离批量和当前进度 |
+| 部分常用设置层级较深 | 页面图片格式和 DPI 前置，重命名保留模板预览 |
+| 原有产品标识与旧视觉 | 更名 pdf工具包，黑白灰界面、线性工具图标及新绘制的多尺寸 PDF 图标 |
+| 原版更新源 | 本二开仓库独立 GitHub Release 更新检查 |
+| 源码构建 | 固定版本依赖、可复现测试、完整便携 ZIP 和单 EXE 启动包 |
+
+继续保留编辑器、结构探查器、合并、拆分、页面与图片提取、页面渲染、自动书签、信息导入导出、批量修改与重命名等原有能力。详细对比：[SECONDARY_DEVELOPMENT.md](https://github.com/GYF-66/pdf-toolbox/blob/main/SECONDARY_DEVELOPMENT.md)。
+
+## 下载
+
+- **pdf-toolbox-v1.2.0-win-x86.exe**：单文件便携启动包，自动校验并展开完整运行文件后启动。
+- **pdf-toolbox-v1.2.0-portable-win-x86.zip**：完整便携版，解压后运行 pdf工具包.exe。
+- **SHA256SUMS.txt**：下载文件校验值。
+- **MODIFIED_FILE.zip / DIFF_FILE.patch**：本次源码快照和相对所提供原版源码的可重建补丁。
+
+Windows x86，主程序使用 .NET Framework 4.x。单文件包展开到当前用户 LocalAppData/pdf-toolbox/1.2.0 的独立目录，无需覆盖原版。
+
+## 验证与说明
+
+已运行固定三页 PDF 的提取、重排、拆分、合并、书签与信息导入导出、图像提取、指定页渲染、自动书签、复制式重命名和 JBIG2 编解码检查。UI 回归覆盖全部功能入口与异步任务状态；单 EXE 已真实启动，验证含中文及空格的 PDF 参数、版本标题及正常退出。
+
+OCR 仍依赖 Microsoft Office MODI；测试环境未安装该组件，实际 OCR 识别未列入已通过项目。其他环境与任意真实文档尚未穷举。完整范围：[TEST_REPORT.md](https://github.com/GYF-66/pdf-toolbox/blob/main/TEST_REPORT.md)。
+
+界面方法参考 unslop by Damir Sokolovsky，CC BY 4.0。来源和组件说明见 THIRD_PARTY_NOTICES.md。

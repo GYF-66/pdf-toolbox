@@ -739,7 +739,7 @@
 			this.MainMenuStrip = this._MainMenu;
 			this.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
 			this.Name = "MainForm";
-			this.Text = "PDF 补丁丁";
+			this.Text = "pdf工具包";
 			this._MainMenu.ResumeLayout(false);
 			this._MainMenu.PerformLayout();
 			this.statusStrip1.ResumeLayout(false);

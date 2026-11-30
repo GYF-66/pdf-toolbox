@@ -84,7 +84,7 @@
 			this._DisplayFontStatisticsBox = new System.Windows.Forms.CheckBox();
 			this._BookmarkControl = new PDFPatcher.BookmarkControl();
 			this._SourceFileControl = new PDFPatcher.SourceFileControl();
-			this._ExportBookmarkButton = new EnhancedGlassButton.GlassButton();
+			this._ExportBookmarkButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			_AddAdjustmentButton = new System.Windows.Forms.ToolStripDropDownButton();
 			((System.ComponentModel.ISupportInitialize)(this._TitleSizeThresholdBox)).BeginInit();
 			this.tabControl1.SuspendLayout();
@@ -844,7 +844,7 @@
 		private System.Windows.Forms.CheckBox _IgnoreNumericTitleBox;
 		private System.Windows.Forms.CheckBox _IgnoreSingleCharacterTitleBox;
 		private BrightIdeasSoftware.OLVColumn _FilterBeforeMergeColumn;
-		private EnhancedGlassButton.GlassButton _ExportBookmarkButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ExportBookmarkButton;
         private System.Windows.Forms.CheckBox _FirstLineAsTitleBox;
 
 	}

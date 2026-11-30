@@ -32,13 +32,18 @@ namespace PDFPatcher.Functions
 			if (parameters.Length > 0 && String.IsNullOrEmpty(parameters[0]) == false
 			&& FileHelper.HasExtension(parameters[0], Constants.FileExtensions.Pdf)
 			) {
-				foreach (Control c in Controls) {
+				foreach (Control c in WorkspaceLayout.Descendants(this)) {
 					if (c is SourceFileControl i) {
 						i.Text = parameters[0];
 						return;
 					}
 				}
 			}
+		}
+
+		protected override void OnLoad(EventArgs e) {
+			base.OnLoad(e);
+			if (!DesignMode) WorkspaceLayout.Apply(this);
 		}
 
 		public virtual void SetupCommand(ToolStripItem item) { }

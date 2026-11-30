@@ -249,11 +249,13 @@ namespace PDFPatcher.Common
 		}
 		public static DialogResult ShowDialog<TForm>() where TForm : Form, new() {
 			using (var f = new TForm()) {
+				f.Load += (sender, args) => PDFPatcher.Functions.WorkspaceTheme.ApplyDialog(f);
 				return f.ShowDialog();
 			}
 		}
 		public static DialogResult ShowDialog<TForm>(this IWin32Window form) where TForm : Form, new() {
 			using (var f = new TForm()) {
+				f.Load += (sender, args) => PDFPatcher.Functions.WorkspaceTheme.ApplyDialog(f);
 				f.StartPosition = FormStartPosition.CenterParent;
 				return f.ShowDialog(form);
 			}
@@ -261,12 +263,14 @@ namespace PDFPatcher.Common
 		public static DialogResult ShowDialog<TForm>(this IWin32Window form, object formParameter)
 			where TForm : Form, new() {
 			using (var f = new TForm()) {
+				f.Load += (sender, args) => PDFPatcher.Functions.WorkspaceTheme.ApplyDialog(f);
 				f.Tag = formParameter;
 				return f.ShowDialog(form);
 			}
 		}
 		public static DialogResult ShowDialog<TForm>(this IWin32Window form, Action<TForm> formConfigurator, Action<TForm> formConfirmationHandler) where TForm : Form, new() {
 			using (var f = new TForm()) {
+				f.Load += (sender, args) => PDFPatcher.Functions.WorkspaceTheme.ApplyDialog(f);
 				formConfigurator?.Invoke(f);
 				var r = f.ShowDialog(form);
 				if (formConfirmationHandler != null && (r == DialogResult.OK || r == DialogResult.Yes)) {

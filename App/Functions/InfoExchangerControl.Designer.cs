@@ -75,7 +75,7 @@
 			this._ActionNameColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
 			this._ItemActionsContainerBox = new System.Windows.Forms.SplitContainer();
 			this._ExportBookmarkButton = new System.Windows.Forms.Button();
-			this._ImportButton = new EnhancedGlassButton.GlassButton();
+			this._ImportButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this._ConfigButton = new System.Windows.Forms.Button();
 			this._InfoConfigButton = new System.Windows.Forms.Button();
 			_Actions = new System.Windows.Forms.ToolStripDropDownButton();
@@ -666,7 +666,7 @@
 		private System.Windows.Forms.ImageList _FileTypeList;
 		private System.Windows.Forms.ToolStripSplitButton _RefreshInfoButton;
 		private System.Windows.Forms.ContextMenuStrip _RefreshInfoMenu;
-		private EnhancedGlassButton.GlassButton _ImportButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ImportButton;
 		private System.Windows.Forms.Button _ConfigButton;
 		private System.Windows.Forms.Button _InfoConfigButton;
 		private BrightIdeasSoftware.OLVColumn _FileTimeColumn;

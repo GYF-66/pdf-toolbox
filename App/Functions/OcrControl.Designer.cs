@@ -49,7 +49,7 @@
 			this._BookmarkControl = new PDFPatcher.BookmarkControl();
 			this._TargetFileControl = new PDFPatcher.TargetFileControl();
 			this._ExportBookmarkButton = new System.Windows.Forms.Button();
-			this._ImportOcrResultButton = new EnhancedGlassButton.GlassButton();
+			this._ImportOcrResultButton = new PDFPatcher.Functions.WorkspaceActionButton();
 			this.tabControl1.SuspendLayout();
 			this.tabPage1.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this._QuantitiveFactorBox)).BeginInit();
@@ -396,7 +396,7 @@
 		private System.Windows.Forms.CheckBox _ConvertToMonoColorBox;
 		private System.Windows.Forms.CheckBox _OutputOriginalOcrResultBox;
 		private TargetFileControl _TargetFileControl;
-		private EnhancedGlassButton.GlassButton _ImportOcrResultButton;
+		private PDFPatcher.Functions.WorkspaceActionButton _ImportOcrResultButton;
 		private System.Windows.Forms.CheckBox _PrintOcrResultBox;
 
 	}

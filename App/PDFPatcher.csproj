@@ -1048,7 +1048,12 @@
     <None Include="Resources\leaf.png" />
     <None Include="Resources\document-bookmark-wand.png" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Compile Include="Functions\WorkspaceTheme.cs" />
+    <Compile Include="Functions\ReleaseUpdate.cs" />
+    <Compile Include="Functions\WorkspaceLayout.cs" />
+    <Compile Include="Functions\WorkspaceNavigation.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
@@ -1060,6 +1065,7 @@
   <Target Name="CopyCustomContent" AfterTargets="BeforeBuild">
     <Copy SourceFiles="Lib\MuPDFLib.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="Lib\FreeImage.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="Lib\jbig2.dll;Lib\msvcp140.dll;Lib\vcruntime140.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <PropertyGroup>
     <PostBuildEvent>
