@@ -1053,6 +1053,13 @@
     <Compile Include="Functions\ReleaseUpdate.cs" />
     <Compile Include="Functions\WorkspaceLayout.cs" />
     <Compile Include="Functions\WorkspaceNavigation.cs" />
+    <Compile Include="Processor\SmartBookmarkGenerator.cs" />
+    <Compile Include="Processor\SmartOcrSession.cs" />
+    <Compile Include="Processor\SmartScanPreprocessor.cs" />
+    <Compile Include="Processor\SmartScanStructure.cs" />
+    <EmbeddedResource Include="Processor\SmartDirectoryOcr.ps1">
+      <LogicalName>PDFPatcher.SmartDirectoryOcr.ps1</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

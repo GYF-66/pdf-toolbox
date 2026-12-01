@@ -35,7 +35,7 @@ try {
     $facts=[ordered]@{launcher=$Launcher;launcher_exit=$starter.ExitCode;runtime=$child.MainModule.FileName;title=$child.MainWindowTitle;version=$child.MainModule.FileVersionInfo.FileVersion;tabs=$tabs}
     $facts|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 -LiteralPath (Join-Path $Output 'observed.json')
     @($root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)|ForEach-Object {[ordered]@{name=$_.Current.Name;type=$_.Current.ControlType.ProgrammaticName;class=$_.Current.ClassName}})|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 -LiteralPath (Join-Path $Output 'automation-tree.json')
-    if(-not $child.MainWindowTitle.StartsWith('pdf工具包 [1.2.0.0]')){throw ('Unexpected window title: '+$child.MainWindowTitle)}
+    if(-not $child.MainWindowTitle.StartsWith('pdf工具包 [1.3.1.0]')){throw ('Unexpected window title: '+$child.MainWindowTitle)}
     if($tabs -notcontains [IO.Path]::GetFileNameWithoutExtension($Fixture)){throw ('Forwarded PDF view missing: '+($tabs -join ', '))}
     foreach($file in @($Launcher,$ExpectedRuntime)) {
         $icon=[Drawing.Icon]::ExtractAssociatedIcon($file)

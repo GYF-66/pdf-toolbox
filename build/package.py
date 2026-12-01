@@ -3,7 +3,7 @@ import hashlib, json, shutil, struct, subprocess, zipfile, zlib
 
 ROOT=Path(__file__).resolve().parent.parent
 DIST=ROOT/'dist'
-RUNTIME=DIST/'pdf-toolbox-v1.2.0-portable-win-x86'
+RUNTIME=DIST/'pdf-toolbox-v1.3.1-portable-win-x86'
 if RUNTIME.exists():
     if RUNTIME.is_symlink() or RUNTIME.resolve().parent != DIST.resolve():
         raise SystemExit('Unexpected release staging path')
@@ -14,7 +14,7 @@ if not (source/'PDFPatcher.exe').is_file(): raise SystemExit('Run build/build.ps
 for p in source.glob('*.dll'): shutil.copy2(p,RUNTIME/p.name)
 shutil.copy2(source/'PDFPatcher.exe',RUNTIME/'pdf工具包.exe')
 shutil.copy2(source/'PDFPatcher.exe.config',RUNTIME/'pdf工具包.exe.config')
-for name in ['QUICK_START.md','SECONDARY_DEVELOPMENT.md','THIRD_PARTY_NOTICES.md','TEST_REPORT.md','UPSTREAM_README.md','授权协议.txt']:
+for name in ['SMART_DIRECTORY_README.md','BOOKMARK_README.md','QUICK_START.md','SECONDARY_DEVELOPMENT.md','THIRD_PARTY_NOTICES.md','TEST_REPORT.md','UPSTREAM_README.md','授权协议.txt']:
     shutil.copy2(ROOT/name,RUNTIME/name)
 for name in ['COPYING','LICENSE']:
     shutil.copy2(ROOT/'JBig2'/name,RUNTIME/('JBig2-'+name+'.txt'))
@@ -22,7 +22,7 @@ sha=lambda b:hashlib.sha256(b).hexdigest()
 manifest={p.name:{'sha256':sha(p.read_bytes()),'bytes':p.stat().st_size} for p in sorted(RUNTIME.iterdir()) if p.is_file()}
 (RUNTIME/'FILES.sha256.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
 files=sorted(p for p in RUNTIME.iterdir() if p.is_file())
-portable=DIST/'pdf-toolbox-v1.2.0-portable-win-x86.zip'
+portable=DIST/'pdf-toolbox-v1.3.1-portable-win-x86.zip'
 with zipfile.ZipFile(portable,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
     for p in files: archive.write(p,RUNTIME.name+'/'+p.name)
 def string(value):
@@ -36,7 +36,7 @@ for p in files:
     payload.extend(string(p.name)+struct.pack('<i',len(data))+string(sha(data))+struct.pack('<i',len(packed))+packed)
 temp=DIST/'toolbox.payload'
 temp.write_bytes(payload)
-exe=DIST/'pdf-toolbox-v1.2.0-win-x86.exe'
+exe=DIST/'pdf-toolbox-v1.3.1-win-x86.exe'
 csc=ROOT/'packages/Microsoft.Net.Compilers.Toolset.4.8.0/tasks/net472/csc.exe'
 command=[str(csc),'/nologo','/target:winexe','/platform:x86','/optimize+',
          '/reference:System.Windows.Forms.dll','/out:'+str(exe),'/win32icon:'+str(ROOT/'App/PDFPatcher.ico'),

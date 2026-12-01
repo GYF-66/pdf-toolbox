@@ -87,6 +87,9 @@ namespace PDFPatcher
 			_Navigation.Enabled = true;
 			bool cancelled = e.Cancelled || AppContext.Abort || e.Error is OperationCanceledException;
 			_LogControl.Complete(e.Error, cancelled);
+			if (!cancelled && e.Error == null && e.Result is Processor.SmartBookmarkResult[] smartResults
+				&& Array.Exists(smartResults, r => r.PageNavigationCount > 0))
+				_LogControl.CompletionNotice("已补充逐页导航；章节识别结果请查看提示");
 			StatusText = _LogControl.StateText;
 		}
 
@@ -214,6 +217,13 @@ namespace PDFPatcher
 
 		protected override void OnFormClosing(FormClosingEventArgs e) {
 			base.OnFormClosing(e);
+			if (IsWorkerBusy) {
+				AppContext.Abort = true;
+				_Worker.CancelAsync();
+				e.Cancel = true;
+				StatusText = "正在停止任务，请等待清理完成后再关闭。";
+				return;
+			}
 			int n = 0;
 			foreach (var item in _FunctionContainer.GetPrimaryControlsInTabs<IDocumentEditor>()) {
 				if (item.IsDirty) {

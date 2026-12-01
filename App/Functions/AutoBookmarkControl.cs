@@ -1,6 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using PDFPatcher.Common;
 using PDFPatcher.Model;
@@ -12,19 +14,63 @@ namespace PDFPatcher.Functions
 	{
 		AutoBookmarkOptions _options;
 		static AutoBookmarkOptions.LevelAdjustmentOption[] _copiedLevelAdjustments;
+		readonly WorkspaceActionButton _SmartGenerateButton;
+		readonly WorkspaceActionButton _OpenSmartOutputButton;
+		readonly Label _SmartResultLabel;
+		string _lastSmartOutput;
 
 		public AutoBookmarkControl() {
 			InitializeComponent();
+			_SmartGenerateButton = new WorkspaceActionButton { Name = "_SmartGenerateButton", Text = "智能生成目录(&S)" };
+			_OpenSmartOutputButton = new WorkspaceActionButton { Name = "_OpenSmartOutputButton", Text = "打开生成的 PDF", SecondaryAction = true, Enabled = false };
+			_SmartResultLabel = new Label { Name = "_SmartResultLabel", AutoSize = true, MaximumSize = new System.Drawing.Size(720, 0), Text = "选择 PDF 后点击下方按钮。自动识别页面类型，并直接另存带目录的 PDF。" };
+			_SmartGenerateButton.Click += SmartGenerate_Click;
+			_OpenSmartOutputButton.Click += (s, e) => { if (File.Exists(_lastSmartOutput)) { try { System.Diagnostics.Process.Start(_lastSmartOutput); } catch (Exception ex) { FormHelper.ErrorBox("打开生成文件时遇到问题：" + ex.Message); } } };
+			Controls.Add(_SmartGenerateButton); Controls.Add(_OpenSmartOutputButton); Controls.Add(_SmartResultLabel);
 			this.OnFirstLoad(OnLoad);
 		}
 
-		public override string FunctionName => "自动生成书签";
+		public override string FunctionName => "智能生成目录";
 
 		public override System.Drawing.Bitmap IconImage => Properties.Resources.AutoBookmark;
 
-		public override Button DefaultButton => _ExportBookmarkButton;
+		public override Button DefaultButton => _SmartGenerateButton;
 
 		public string DocumentPath => _SourceFileControl.Text;
+
+		void SmartGenerate_Click(object sender, EventArgs e) {
+			var files = _SourceFileControl.Files;
+			if (files == null || files.Length == 0 || files.Any(f => !File.Exists(f))) { FormHelper.ErrorBox("请先选择需要生成目录的 PDF 文件。"); return; }
+			if (AppContext.MainForm.IsWorkerBusy) return;
+			AppContext.SourceFiles = files;
+			_SourceFileControl.FileList.AddHistoryItem();
+			_lastSmartOutput = null; _OpenSmartOutputButton.Enabled = false;
+			_SmartResultLabel.Text = "正在自动识别并生成目录… 图片页会进行 OCR，完成后直接写入新 PDF。";
+			AppContext.MainForm.ResetWorker();
+			var worker = AppContext.MainForm.GetWorker();
+			worker.DoWork += (s, args) => {
+				var results = new List<Processor.SmartBookmarkResult>();
+				Tracker.SetTotalProgressGoal(files.Length);
+				try {
+					foreach (string file in files) {
+						Processor.SmartBookmarkGenerator.CheckCancellation();
+						results.Add(Processor.SmartBookmarkGenerator.Generate(file, Processor.SmartBookmarkGenerator.GetOutputPath(file)));
+						Tracker.IncrementTotalProgress();
+					}
+					args.Result = results.ToArray();
+				} catch (OperationCanceledException) { args.Cancel = true; }
+			};
+			worker.RunWorkerCompleted += (s, args) => {
+				if (args.Cancelled || AppContext.Abort) { _SmartResultLabel.Text = "已取消。已完成的文件保留在原 PDF 同目录，其余任务未继续执行。"; return; }
+				if (args.Error != null) { _SmartResultLabel.Text = "生成未完成：" + args.Error.Message; return; }
+				var results = args.Result as Processor.SmartBookmarkResult[];
+				if (results == null || results.Length == 0) return;
+				_lastSmartOutput = results[results.Length - 1].OutputPath; _OpenSmartOutputButton.Enabled = true;
+				_SmartResultLabel.Text = (results.Length == 1 ? results[0].Summary : "已处理 " + results.Length + " 个 PDF；输出分别存放在原 PDF 同目录。") + Environment.NewLine + "输出：" + _lastSmartOutput;
+				if (results.Any(r => r.PageNavigationCount > 0)) AppContext.MainForm.StatusText = "已补充逐页导航，请核对目录识别结果。";
+			};
+			worker.RunWorkerAsync();
+		}
 
 		void OnLoad() {
 			_FilterToolbar.ScaleIcons(16);

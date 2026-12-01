@@ -9,8 +9,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("pdf工具包")]
 [assembly: AssemblyProduct("pdf工具包")]
 [assembly: AssemblyDescription("pdf工具包便携启动包；基于 WMJordan/PDFPatcher 二次开发")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 internal static class Standalone
 {
@@ -19,7 +19,7 @@ internal static class Standalone
         try {
             byte[] archive; using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("toolbox.payload")) using(var memory=new MemoryStream()) {stream.CopyTo(memory);archive=memory.ToArray();}
             bool extractOnly=args.Length==2 && args[0]=="--extract-only";
-            string folder=extractOnly?Path.GetFullPath(args[1]):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"pdf-toolbox","1.2.0",Hash(archive).Substring(0,16));
+            string folder=extractOnly?Path.GetFullPath(args[1]):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"pdf-toolbox","1.3.1",Hash(archive).Substring(0,16));
             Directory.CreateDirectory(folder);
             using(var reader=new BinaryReader(new MemoryStream(archive))) {
                 if(reader.ReadString()!="PDFTOOLBOX1")throw new InvalidDataException("启动包格式错误");

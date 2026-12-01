@@ -183,8 +183,8 @@ namespace PDFPatcher.Functions
 			if (toolbar != null) files.Add(toolbar, 36);
 			var list = get("_ItemList");
 			if (list != null) files.Add(list, 216);
-			var settings = page.Section("02", "常用设置");
-			var advanced = page.Section("", "高级选项与说明", "保留全部处理选项，展开后调整", true);
+			var settings = page.Section("02", type == "AutoBookmarkControl" ? "自动处理" : "常用设置");
+			var advanced = page.Section("", type == "AutoBookmarkControl" ? "手动规则与 XML（高级）" : "高级选项与说明", type == "AutoBookmarkControl" ? "一键生成无需调整；以下设置仅用于旧版 XML 导出" : "保留全部处理选项，展开后调整", true);
 			var tabs = get("tabControl1") as TabControl;
 			var bookmark = get("_BookmarkControl"); if (bookmark != null) NormalizePicker(bookmark);
 			var target = get("_TargetPdfFile") ?? get("_TargetFileControl"); if (target != null) NormalizePicker(target);
@@ -211,9 +211,12 @@ namespace PDFPatcher.Functions
 				}
 			}
 			else if (type == "AutoBookmarkControl") {
-				settings.Add(Field("页码范围", get("_PageRangeBox"))); hide("label3");
-				settings.Add(Field("标题最小字号", get("_TitleSizeThresholdBox"))); hide("label2");
-				settings.Add(get("_AutoHierarchicalArrangementBox")); picker = bookmark; bookmark = null;
+				settings.Add(new Label { Text = "文字版、扫描版、混合版均使用下方同一个按钮。自动识别标题并直接写入新 PDF，无需导出、合并或导入 XML。", Font = WorkspaceTheme.Body, ForeColor = WorkspaceTheme.Secondary, AutoSize = true, MaximumSize = new Size(720, 0) });
+				settings.Add(get("_SmartResultLabel"));
+				advanced.Add(Field("页码范围", get("_PageRangeBox"))); hide("label3");
+				advanced.Add(Field("标题最小字号", get("_TitleSizeThresholdBox"))); hide("label2");
+				var legacyExport = get("_ExportBookmarkButton"); if (legacyExport != null) { legacyExport.Text = "仅导出 XML 书签（高级）"; advanced.Add(legacyExport, 40); }
+				picker = new Label { Text = "自动另存到原 PDF 同目录：文件名_智能目录.pdf；重名时自动编号。", AutoSize = true, Font = WorkspaceTheme.Small, ForeColor = WorkspaceTheme.Secondary, MaximumSize = new Size(720, 0) };
 			}
 			else if (type == "OcrControl") {
 				settings.Add(Field("识别语言", get("_OcrLangBox"))); hide("label13");
@@ -240,7 +243,7 @@ namespace PDFPatcher.Functions
 			}
 			var primary = control.DefaultButton;
 			if (primary != null) primary.Text = toolkit.ActionText;
-			Control secondary = type == "OcrControl" ? get("_ImportOcrResultButton") : type == "InfoExchangerControl" ? get("_ExportBookmarkButton") : null;
+			Control secondary = type == "AutoBookmarkControl" ? get("_OpenSmartOutputButton") : type == "OcrControl" ? get("_ImportOcrResultButton") : type == "InfoExchangerControl" ? get("_ExportBookmarkButton") : null;
 			if (secondary is WorkspaceActionButton ab) ab.SecondaryAction = true;
 			page.Output(picker, primary, secondary);
 			foreach (Control remaining in control.Controls) remaining.Visible = false;

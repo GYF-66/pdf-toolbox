@@ -14,7 +14,7 @@ namespace PDFPatcher
 			new Toolkit ("批量修改文档","Patcher","DocumentProcessor","根据配置批量处理 PDF 文档，生成新的文档", true),
 			new Toolkit ("合并文档","Merger","Merger","将多个图片和 PDF 文档合并为新的 PDF 文档", true),
 			new Toolkit ("识别文本","Ocr","Ocr","识别扫描 PDF 文档的文字（需微软 Office 2003或2007的光学字符识别（OCR）引擎支持）"),
-			new Toolkit ("自动书签","BookmarkGenerator","AutoBookmark","根据 PDF 的文本样式生成书签文件"),
+			new Toolkit ("智能生成目录","BookmarkGenerator","AutoBookmark","文字版和扫描版自动识别，一键写入目录并另存 PDF"),
 			new Toolkit ("批量重命名","Rename","Rename","根据 PDF 的文本属性更改文件名", false, false),
 			new Toolkit ("提取页面或拆分文档","ExtractPages","ExtractPages","提取 PDF 文档的页面或重排页面"),
 			new Toolkit ("提取图片","ExtractImages","ExtractImage","无损提取 PDF 文档中的图片", true),
@@ -47,7 +47,7 @@ namespace PDFPatcher
 					case "Patcher": return "把同一组修改应用到多个 PDF，保留可复用配置";
 					case "Merger": return "将 PDF 和图片按指定顺序合并为新文档";
 					case "Ocr": return "识别扫描页面文字，导出文本或写入 PDF";
-					case "BookmarkGenerator": return "根据文字字号和样式生成层级书签";
+					case "BookmarkGenerator": return "自动识别文字与扫描页面，直接生成带目录的 PDF";
 					case "Rename": return "用文档标题、作者等属性批量命名文件";
 					case "ExtractPages": return "提取指定页面，或按书签、页数拆分 PDF";
 					case "ExtractImages": return "提取 PDF 内嵌原图，保留图片原始内容";
@@ -64,7 +64,7 @@ namespace PDFPatcher
 					case "Patcher": return "开始批量处理(&S)";
 					case "Merger": return "合并并保存(&S)";
 					case "Ocr": return "识别并导出文本(&S)";
-					case "BookmarkGenerator": return "生成书签文件(&S)";
+					case "BookmarkGenerator": return "智能生成目录(&S)";
 					case "Rename": return "执行重命名(&S)";
 					case "ExtractPages": return "提取或拆分 PDF(&S)";
 					case "ExtractImages": return "提取原始图片(&S)";

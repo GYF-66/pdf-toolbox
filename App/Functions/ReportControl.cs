@@ -7,7 +7,7 @@ namespace PDFPatcher.Functions
 {
 	public partial class ReportControl : UserControl
 	{
-		internal enum TaskState { Ready, Running, Cancelling, Succeeded, CompletedWithErrors, Cancelled, Failed }
+		internal enum TaskState { Ready, Running, Cancelling, Succeeded, CompletedWithErrors, Cancelled, Failed, CompletedWithNotice }
 		internal TaskState State { get; private set; }
 		internal int ErrorCount { get; private set; }
 		readonly Label _StateLabel;
@@ -85,6 +85,11 @@ namespace PDFPatcher.Functions
 			_CancelButton.Text = "返回"; _CancelButton.Enabled = true;
 			_OpenOutput.Enabled = File.Exists(_OutputFileBox.Text);
 			_OpenFolder.Enabled = _OpenOutput.Enabled || Directory.Exists(_OutputFileBox.Text);
+		}
+		internal void CompletionNotice(string text) {
+			State = TaskState.CompletedWithNotice;
+			_StateLabel.Text = text;
+			_StateLabel.ForeColor = WorkspaceTheme.Secondary;
 		}
 		void OpenOutput(bool folder) {
 			var path = _OutputFileBox.Text; if (folder && File.Exists(path)) path = Path.GetDirectoryName(path);
