@@ -37,6 +37,20 @@ try {
     @($root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)|ForEach-Object {[ordered]@{name=$_.Current.Name;type=$_.Current.ControlType.ProgrammaticName;class=$_.Current.ClassName}})|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 -LiteralPath (Join-Path $Output 'automation-tree.json')
     if(-not $child.MainWindowTitle.StartsWith('pdf工具包 [1.3.1.0]')){throw ('Unexpected window title: '+$child.MainWindowTitle)}
     if($tabs -notcontains [IO.Path]::GetFileNameWithoutExtension($Fixture)){throw ('Forwarded PDF view missing: '+($tabs -join ', '))}
+    $secondFixture=Join-Path $Output 'duplicate-forward.pdf'
+    Copy-Item -LiteralPath $Fixture -Destination $secondFixture
+    $again=Start-Process -FilePath $Launcher -ArgumentList ('"'+$secondFixture+'"') -PassThru
+    if(-not $again.WaitForExit(20000) -or $again.ExitCode -ne 0){throw 'Second launch failed'}
+    $forwardCondition=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,'duplicate-forward')
+    $forwarded=$false; $timer.Restart()
+    while($timer.Elapsed.TotalSeconds -lt 15) {
+        if($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$forwardCondition)){$forwarded=$true;break}
+        Start-Sleep -Milliseconds 150
+    }
+    if(-not $forwarded){throw 'Same-version PDF forwarding was not observed'}
+    $instances=@(Get-Process -Name 'pdf工具包' -ErrorAction SilentlyContinue|Where-Object {$_.MainModule.FileName -eq $ExpectedRuntime})
+    if($instances.Count -ne 1){throw 'Same-version launch created another application instance'}
+    $facts.same_version_forwarded=$forwarded; $facts.same_version_instances=$instances.Count
     foreach($file in @($Launcher,$ExpectedRuntime)) {
         $icon=[Drawing.Icon]::ExtractAssociatedIcon($file)
         $bitmap=$icon.ToBitmap()

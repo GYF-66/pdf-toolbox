@@ -11,7 +11,7 @@ namespace PDFPatcher
 	{
 		[STAThread]
 		static void Main(string[] args) {
-			using (var m = new Mutex(true, Constants.AppEngName)) {
+			using (var m = new Mutex(true, Constants.AppEngName + "-" + Application.ProductVersion)) {
 				if (FormHelper.IsCtrlKeyDown || m.WaitOne(100)) {
 					Application.EnableVisualStyles();
 					Application.SetCompatibleTextRenderingDefault(false);
@@ -19,7 +19,7 @@ namespace PDFPatcher
 				}
 				else {
 					Process.GetProcesses()
-						.FirstOrDefault(p => p.MainWindowTitle.HasPrefix($"{Constants.AppName} ["))
+						.FirstOrDefault(p => p.MainWindowTitle.HasPrefix($"{Constants.AppName} [{Application.ProductVersion}]"))
 						?.SendCopyDataMessage(String.Join("\n", args));
 				}
 			}

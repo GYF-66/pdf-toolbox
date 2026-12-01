@@ -25,19 +25,6 @@ namespace PDFPatcher.Processor {
         public string Summary { get; internal set; }
     }
     internal static class SmartBookmarkGenerator {
-        // MuPDFLib caches a native context per thread. Release contexts used by this
-        // workflow before CLR shutdown, while the native module is still loaded.
-        static readonly HashSet<MuPDF.Context> RenderContexts = new HashSet<MuPDF.Context>();
-        static SmartBookmarkGenerator() {
-            System.Windows.Forms.Application.ApplicationExit += (s, e) => ReleaseRenderContexts();
-            AppDomain.CurrentDomain.ProcessExit += (s, e) => ReleaseRenderContexts();
-        }
-        static void ReleaseRenderContexts() {
-            lock (RenderContexts) {
-                foreach (var context in RenderContexts) context.Dispose();
-                RenderContexts.Clear();
-            }
-        }
         internal sealed class Line { internal string Text; internal double X, Top, Height, Width; }
         sealed class PageLines { internal int Number; internal List<Line> Lines; internal bool Ocr; internal SmartScanStructure.Page Structure; }
         internal sealed class Heading { internal string Title; internal int Page, Level; internal double Top; internal bool Question; }
@@ -88,7 +75,6 @@ namespace PDFPatcher.Processor {
                             Tracker.TraceMessage("正在识别扫描页 " + page + " / " + reader.NumberOfPages + "…");
                             if (ocr == null) ocr = new SmartOcrSession();
                             if (rendered == null) {
-                                lock (RenderContexts) RenderContexts.Add(MuPDF.Context.Instance);
                                 rendered = PdfHelper.OpenMuDocument(source);
                             }
                             using (var p = rendered.LoadPage(page - 1)) {
