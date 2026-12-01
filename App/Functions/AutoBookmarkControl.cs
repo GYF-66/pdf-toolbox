@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -23,9 +23,9 @@ namespace PDFPatcher.Functions
 			InitializeComponent();
 			_SmartGenerateButton = new WorkspaceActionButton { Name = "_SmartGenerateButton", Text = "智能生成目录(&S)" };
 			_OpenSmartOutputButton = new WorkspaceActionButton { Name = "_OpenSmartOutputButton", Text = "打开生成的 PDF", SecondaryAction = true, Enabled = false };
-			_SmartResultLabel = new Label { Name = "_SmartResultLabel", AutoSize = true, MaximumSize = new System.Drawing.Size(720, 0), Text = "选择 PDF 后点击下方按钮。自动识别页面类型，并直接另存带目录的 PDF。" };
+			_SmartResultLabel = new Label { Name = "_SmartResultLabel", AutoSize = true, MaximumSize = new System.Drawing.Size(720, 0), Text = "选择 PDF 后点击下方按钮，先确认新文件的保存位置，再开始生成目录。原 PDF 保留。" };
 			_SmartGenerateButton.Click += SmartGenerate_Click;
-			_OpenSmartOutputButton.Click += (s, e) => { if (File.Exists(_lastSmartOutput)) { try { System.Diagnostics.Process.Start(_lastSmartOutput); } catch (Exception ex) { FormHelper.ErrorBox("打开生成文件时遇到问题：" + ex.Message); } } };
+			_OpenSmartOutputButton.Click += OpenSmartOutput_Click;
 			Controls.Add(_SmartGenerateButton); Controls.Add(_OpenSmartOutputButton); Controls.Add(_SmartResultLabel);
 			this.OnFirstLoad(OnLoad);
 		}
@@ -38,38 +38,85 @@ namespace PDFPatcher.Functions
 
 		public string DocumentPath => _SourceFileControl.Text;
 
+		void OpenSmartOutput_Click(object sender, EventArgs e) {
+			if (!File.Exists(_lastSmartOutput)) {
+				_OpenSmartOutputButton.Enabled = false;
+				_SmartResultLabel.Text = "生成的 PDF 已被移动或删除，请重新生成。" + Environment.NewLine + "输出：" + _lastSmartOutput;
+				return;
+			}
+			try {
+				AppContext.MainForm.OpenFileWithEditor(_lastSmartOutput);
+			}
+			catch (Exception ex) {
+				FormHelper.ErrorBox("打开生成文件时遇到问题：" + ex.Message);
+			}
+		}
+
 		void SmartGenerate_Click(object sender, EventArgs e) {
 			var files = _SourceFileControl.Files;
 			if (files == null || files.Length == 0 || files.Any(f => !File.Exists(f))) { FormHelper.ErrorBox("请先选择需要生成目录的 PDF 文件。"); return; }
 			if (AppContext.MainForm.IsWorkerBusy) return;
+			var outputs = SelectSmartOutputs(files);
+			if (outputs == null) { _SmartResultLabel.Text = "已取消选择保存位置，未启动新任务。原 PDF 和已有生成结果均保留。"; return; }
 			AppContext.SourceFiles = files;
 			_SourceFileControl.FileList.AddHistoryItem();
 			_lastSmartOutput = null; _OpenSmartOutputButton.Enabled = false;
-			_SmartResultLabel.Text = "正在自动识别并生成目录… 图片页会进行 OCR，完成后直接写入新 PDF。";
+			_SmartResultLabel.Text = "正在自动识别并生成目录… 图片页会进行 OCR，原 PDF 保留。" + Environment.NewLine + "保存位置：" + (outputs.Length == 1 ? outputs[0] : Path.GetDirectoryName(outputs[0]));
 			AppContext.MainForm.ResetWorker();
 			var worker = AppContext.MainForm.GetWorker();
 			worker.DoWork += (s, args) => {
 				var results = new List<Processor.SmartBookmarkResult>();
 				Tracker.SetTotalProgressGoal(files.Length);
 				try {
-					foreach (string file in files) {
+					for (int i = 0; i < files.Length; i++) {
 						Processor.SmartBookmarkGenerator.CheckCancellation();
-						results.Add(Processor.SmartBookmarkGenerator.Generate(file, Processor.SmartBookmarkGenerator.GetOutputPath(file)));
+						results.Add(Processor.SmartBookmarkGenerator.Generate(files[i], outputs[i]));
 						Tracker.IncrementTotalProgress();
 					}
 					args.Result = results.ToArray();
 				} catch (OperationCanceledException) { args.Cancel = true; }
 			};
 			worker.RunWorkerCompleted += (s, args) => {
-				if (args.Cancelled || AppContext.Abort) { _SmartResultLabel.Text = "已取消。已完成的文件保留在原 PDF 同目录，其余任务未继续执行。"; return; }
+				if (args.Cancelled || AppContext.Abort) { _SmartResultLabel.Text = "已取消。已完成的文件保留在所选保存位置，其余任务未继续执行。"; return; }
 				if (args.Error != null) { _SmartResultLabel.Text = "生成未完成：" + args.Error.Message; return; }
 				var results = args.Result as Processor.SmartBookmarkResult[];
 				if (results == null || results.Length == 0) return;
 				_lastSmartOutput = results[results.Length - 1].OutputPath; _OpenSmartOutputButton.Enabled = true;
-				_SmartResultLabel.Text = (results.Length == 1 ? results[0].Summary : "已处理 " + results.Length + " 个 PDF；输出分别存放在原 PDF 同目录。") + Environment.NewLine + "输出：" + _lastSmartOutput;
+				_SmartResultLabel.Text = (results.Length == 1 ? results[0].Summary : "已处理 " + results.Length + " 个 PDF；输出保存在所选文件夹，原文件均保留。") + Environment.NewLine + "输出：" + _lastSmartOutput;
 				if (results.Any(r => r.PageNavigationCount > 0)) AppContext.MainForm.StatusText = "已补充逐页导航，请核对目录识别结果。";
 			};
 			worker.RunWorkerAsync();
+		}
+
+		string[] SelectSmartOutputs(string[] files) {
+			if (files.Length == 1) {
+				using (var dialog = new SaveFileDialog {
+					Title = "选择新 PDF 的保存位置（保留原文件）", Filter = "PDF 文件 (*.pdf)|*.pdf", DefaultExt = "pdf", AddExtension = true,
+					InitialDirectory = Path.GetDirectoryName(Path.GetFullPath(files[0])), FileName = Path.GetFileName(Processor.SmartBookmarkGenerator.GetOutputPath(files[0])),
+					OverwritePrompt = false, CheckPathExists = true, RestoreDirectory = true
+				}) {
+					dialog.FileOk += (s, e) => {
+						var path = Path.GetFullPath(dialog.FileName);
+						if (!String.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase) || File.Exists(path)) {
+							e.Cancel = true;
+							FormHelper.ErrorBox("请选择一个尚不存在的 .pdf 文件名。原 PDF 和已有文件都会保留。");
+						}
+					};
+					return dialog.ShowDialog(this) == DialogResult.OK ? new[] { Path.GetFullPath(dialog.FileName) } : null;
+				}
+			}
+			using (var dialog = new FolderBrowserDialog { Description = "选择批量生成目录 PDF 的保存文件夹（原文件保留，重名自动编号）", SelectedPath = Path.GetDirectoryName(Path.GetFullPath(files[0])), ShowNewFolderButton = true }) {
+				if (dialog.ShowDialog(this) != DialogResult.OK) return null;
+				var reserved = new HashSet<string>(files.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
+				var outputs = new string[files.Length];
+				for (int i = 0; i < files.Length; i++) {
+					string root = Path.Combine(dialog.SelectedPath, Path.GetFileNameWithoutExtension(files[i]) + "_智能目录");
+					string path = root + ".pdf";
+					for (int suffix = 2; File.Exists(path) || reserved.Contains(path); suffix++) path = root + " (" + suffix + ").pdf";
+					outputs[i] = path; reserved.Add(path);
+				}
+				return outputs;
+			}
 		}
 
 		void OnLoad() {

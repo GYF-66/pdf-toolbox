@@ -216,7 +216,7 @@ namespace PDFPatcher.Functions
 				advanced.Add(Field("页码范围", get("_PageRangeBox"))); hide("label3");
 				advanced.Add(Field("标题最小字号", get("_TitleSizeThresholdBox"))); hide("label2");
 				var legacyExport = get("_ExportBookmarkButton"); if (legacyExport != null) { legacyExport.Text = "仅导出 XML 书签（高级）"; advanced.Add(legacyExport, 40); }
-				picker = new Label { Text = "自动另存到原 PDF 同目录：文件名_智能目录.pdf；重名时自动编号。", AutoSize = true, Font = WorkspaceTheme.Small, ForeColor = WorkspaceTheme.Secondary, MaximumSize = new Size(720, 0) };
+				picker = new Label { Text = "点击生成后，先选择新 PDF 的保存位置再开始处理。批量处理先选文件夹；原文件保留，已有文件不覆盖。", AutoSize = true, Font = WorkspaceTheme.Small, ForeColor = WorkspaceTheme.Secondary, MaximumSize = new Size(720, 0) };
 			}
 			else if (type == "OcrControl") {
 				settings.Add(Field("识别语言", get("_OcrLangBox"))); hide("label13");

@@ -93,10 +93,18 @@ namespace PDFPatcher.Functions
 		}
 		void OpenOutput(bool folder) {
 			var path = _OutputFileBox.Text; if (folder && File.Exists(path)) path = Path.GetDirectoryName(path);
-			if (File.Exists(path) || Directory.Exists(path)) { try { System.Diagnostics.Process.Start(path); } catch (Exception ex) { Common.FormHelper.ErrorBox(ex.Message); } }
+			OpenPath(path);
 		}
 		void _LogBox_LinkClicked(object sender, LinkClickedEventArgs e) {
-			if (File.Exists(e.LinkText) || Directory.Exists(e.LinkText)) { try { System.Diagnostics.Process.Start(e.LinkText); } catch (Exception ex) { Common.FormHelper.ErrorBox(ex.Message); } }
+			OpenPath(e.LinkText);
+		}
+		void OpenPath(string path) {
+			if (!File.Exists(path) && !Directory.Exists(path)) return;
+			try {
+				if (File.Exists(path) && String.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)) AppContext.MainForm.OpenFileWithEditor(path);
+				else System.Diagnostics.Process.Start(path);
+			}
+			catch (Exception ex) { Common.FormHelper.ErrorBox(ex.Message); }
 		}
 	}
 }
